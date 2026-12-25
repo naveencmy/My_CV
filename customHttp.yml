@@ -27,3 +27,11 @@ customHeaders:
     headers:
       - key: 'Cache-Control'
         value: 'public, max-age=3600'
+  - pattern: '/favicon*'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=604800'
+  - pattern: '/apple-touch-icon.png'
+    headers:
+      - key: 'Cache-Control'
+        value: 'public, max-age=604800'

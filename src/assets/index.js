@@ -1,3 +1,6 @@
+// Brand monogram logo
+import nkLogo from './brand/nk-logo.webp';
+
 // Project banners (compressed WebP, max width 1400px)
 import aegisBanner from './banner/aegis.webp';
 import clubsphereBanner from './banner/clubsphere.webp';
@@ -84,4 +87,8 @@ export const SKILL_MEDIA = {
   googleAdk: googleAdkSkill,
   hmacSha256: hmacSha256Skill,
   xai: xaiSkill,
+};
+
+export const BRAND_MEDIA = {
+  logo: nkLogo,
 };

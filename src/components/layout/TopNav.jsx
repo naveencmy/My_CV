@@ -1,3 +1,4 @@
+import { BRAND_MEDIA } from '../../assets';
 import { IDENTITY, STORY_CHAPTERS } from '../../data/portfolioData';
 
 export default function TopNav({ activeSection, onNavigate, onOpenCommand }) {
@@ -17,8 +18,16 @@ export default function TopNav({ activeSection, onNavigate, onOpenCommand }) {
           onClick={() => onNavigate('hero')}
           className="flex cursor-pointer items-center gap-3 text-left focus:outline-none"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center border border-[#D9822B]/55 bg-[#121110] font-mono text-xs font-medium tracking-[0.14em] text-[#F5C982]">
-            {IDENTITY.monogram}
+          <span className="inline-flex h-8 w-8 items-center justify-center border border-[#D9822B]/55 bg-[#121110] p-1">
+            <img
+              src={BRAND_MEDIA.logo}
+              alt={`${IDENTITY.monogram} emblem`}
+              width={24}
+              height={24}
+              loading="eager"
+              decoding="async"
+              className="h-full w-full select-none object-contain"
+            />
           </span>
           <span className="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-[#F7F5F0] sm:inline">
             {IDENTITY.domain}
