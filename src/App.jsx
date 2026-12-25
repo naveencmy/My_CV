@@ -16,6 +16,7 @@ import { useDeviceProfile } from './hooks/useWebGLSupport';
 const InfrastructureScene = lazy(() => import('./components/canvas/InfrastructureScene'));
 
 export default function App() {
+  const [sceneReady, setSceneReady] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [activeSystemIndex, setActiveSystemIndex] = useState(0);
   const [stanceFocus, setStanceFocus] = useState(0);
@@ -32,6 +33,32 @@ export default function App() {
   const { scrollToSection } = useLenis();
 
   useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    let idleId;
+    let innerTimeoutId;
+
+    const triggerMount = () => setSceneReady(true);
+
+    const scheduleIdle = () => {
+      if ('requestIdleCallback' in window) {
+        idleId = window.requestIdleCallback(triggerMount, { timeout: 1500 });
+      } else {
+        innerTimeoutId = window.setTimeout(triggerMount, 1500);
+      }
+    };
+
+    const outerTimeoutId = window.setTimeout(scheduleIdle, 1500);
+
+    return () => {
+      window.clearTimeout(outerTimeoutId);
+      if (innerTimeoutId !== undefined) window.clearTimeout(innerTimeoutId);
+      if (idleId !== undefined && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -44,17 +71,21 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full bg-[#050506] text-[#F7F5F0]">
-      <Suspense fallback={<TopologyFallback />}>
-        <InfrastructureScene
-          scrollRef={scrollRef}
-          activeSystemIndex={activeSystemIndex}
-          stanceFocus={stanceFocus}
-          timelineFocus={timelineFocus}
-          surgeTrigger={surgeTrigger}
-          isMobile={isMobile}
-          qualityTier={qualityTier}
-        />
-      </Suspense>
+      {sceneReady ? (
+        <Suspense fallback={<TopologyFallback />}>
+          <InfrastructureScene
+            scrollRef={scrollRef}
+            activeSystemIndex={activeSystemIndex}
+            stanceFocus={stanceFocus}
+            timelineFocus={timelineFocus}
+            surgeTrigger={surgeTrigger}
+            isMobile={isMobile}
+            qualityTier={qualityTier}
+          />
+        </Suspense>
+      ) : (
+        <TopologyFallback />
+      )}
 
       <TopNav
         activeSection={activeSection}

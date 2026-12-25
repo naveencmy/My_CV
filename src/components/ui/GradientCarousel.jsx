@@ -82,13 +82,14 @@ export default function GradientCarousel({
 
   useEffect(() => {
     const el = stageRef.current;
-    if (!el) return undefined;
-    const updateSize = () => {
-      const w = el.clientWidth;
-      setCardWidth(Math.max(260, Math.min(460, w - 56)));
-    };
-    updateSize();
-    const ro = new ResizeObserver(updateSize);
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect?.width;
+      if (width > 0) {
+        const nextWidth = Math.max(260, Math.min(460, Math.round(width) - 56));
+        setCardWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+      }
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

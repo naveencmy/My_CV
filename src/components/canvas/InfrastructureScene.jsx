@@ -70,11 +70,13 @@ function ProceduralForgeEnvironment() {
  * adapted from NEBULA_FRAG onto a fast single-draw sky sphere (#050506 deep void,
  * sharp dark dust lanes, subtle warm center glow — zero muddy grey/brown mist).
  */
-function GalaxyBackdropDome({ scrollRef, reducedMotion, isDocumentHidden }) {
+function GalaxyBackdropDome({ scrollRef, reducedMotion, isPaused, isMobile, qualityTier }) {
   const matRef = useRef(null);
 
   const { geometry, material } = useMemo(() => {
-    const geo = new THREE.SphereGeometry(72, 32, 20);
+    const segW = qualityTier === 'low' ? 16 : isMobile ? 20 : 32;
+    const segH = qualityTier === 'low' ? 12 : isMobile ? 14 : 20;
+    const geo = new THREE.SphereGeometry(72, segW, segH);
     const mat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
@@ -195,7 +197,7 @@ function GalaxyBackdropDome({ scrollRef, reducedMotion, isDocumentHidden }) {
       fog: false,
     });
     return { geometry: geo, material: mat };
-  }, []);
+  }, [isMobile, qualityTier]);
 
   useEffect(() => {
     matRef.current = material;
@@ -206,7 +208,7 @@ function GalaxyBackdropDome({ scrollRef, reducedMotion, isDocumentHidden }) {
   }, [geometry, material]);
 
   useFrame(({ clock }) => {
-    if (isDocumentHidden || !matRef.current) return;
+    if (isPaused || !matRef.current) return;
     if (!reducedMotion) {
       matRef.current.uniforms.uTime.value = clock.getElapsedTime();
     }
@@ -224,11 +226,11 @@ function GalaxyBackdropDome({ scrollRef, reducedMotion, isDocumentHidden }) {
 /**
  * Crisp pinpoint 3D parallax starfield drifting smoothly across all scroll sections (#050506).
  */
-function VolcanicStarDust({ reducedMotion, isDocumentHidden }) {
+function VolcanicStarDust({ reducedMotion, isPaused, isMobile, qualityTier }) {
   const pointsRef = useRef(null);
 
   const { geometry, material } = useMemo(() => {
-    const count = 920;
+    const count = qualityTier === 'low' ? 240 : isMobile ? 420 : 720;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
@@ -316,7 +318,7 @@ function VolcanicStarDust({ reducedMotion, isDocumentHidden }) {
     });
 
     return { geometry: geo, material: mat };
-  }, []);
+  }, [isMobile, qualityTier]);
 
   useEffect(
     () => () => {
@@ -327,7 +329,7 @@ function VolcanicStarDust({ reducedMotion, isDocumentHidden }) {
   );
 
   useFrame((state, delta) => {
-    if (reducedMotion || isDocumentHidden) return;
+    if (reducedMotion || isPaused) return;
     material.uniforms.uTime.value = state.clock.elapsedTime;
     material.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 1.5);
     if (pointsRef.current) {
@@ -341,12 +343,20 @@ function VolcanicStarDust({ reducedMotion, isDocumentHidden }) {
 /**
  * Single-canvas EffectComposer + UnrealBloomPass + OutputPass pipeline.
  */
-function ForgeBloom({ isMobile, qualityTier }) {
+function ForgeBloom({ isMobile, qualityTier, isPaused }) {
   const { gl, scene, camera, size } = useThree();
   const composerRef = useRef(null);
 
   useEffect(() => {
-    const dpr = Math.min(gl.getPixelRatio() || 1, isMobile || qualityTier === 'low' ? 1.25 : 1.5);
+    if (qualityTier === 'low') {
+      composerRef.current = null;
+      return undefined;
+    }
+
+    const dpr = Math.min(
+      typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+      isMobile ? 1.25 : 1.5
+    );
     const width = Math.max(1, size.width);
     const height = Math.max(1, size.height);
 
@@ -363,9 +373,13 @@ function ForgeBloom({ isMobile, qualityTier }) {
     composer.setPixelRatio(dpr);
     composer.setSize(width, height);
 
+    const bloomDivisor = isMobile ? 4 : 2;
     const renderPass = new RenderPass(scene, camera);
     const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(Math.max(1, Math.floor(width / 2)), Math.max(1, Math.floor(height / 2))),
+      new THREE.Vector2(
+        Math.max(1, Math.floor(width / bloomDivisor)),
+        Math.max(1, Math.floor(height / bloomDivisor))
+      ),
       0.24,
       0.24,
       1.28
@@ -390,12 +404,16 @@ function ForgeBloom({ isMobile, qualityTier }) {
   useEffect(() => {
     const composer = composerRef.current;
     if (!composer) return;
-    const dpr = Math.min(gl.getPixelRatio() || 1, isMobile || qualityTier === 'low' ? 1.25 : 1.5);
+    const dpr = Math.min(
+      typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+      isMobile ? 1.25 : 1.5
+    );
     composer.setPixelRatio(dpr);
     composer.setSize(Math.max(1, size.width), Math.max(1, size.height));
   }, [size.width, size.height, isMobile, qualityTier]);
 
   useFrame(() => {
+    if (isPaused) return;
     if (composerRef.current) {
       composerRef.current.render();
     } else {
@@ -419,7 +437,9 @@ export default function InfrastructureScene({
   const [isDocumentHidden, setIsDocumentHidden] = useState(
     typeof document !== 'undefined' ? document.hidden : false
   );
+  const [isInView, setIsInView] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const wrapperRef = useRef(null);
   const corePosRef = useRef(new THREE.Vector3(2.5, 0, 0));
 
   useEffect(() => {
@@ -438,9 +458,22 @@ export default function InfrastructureScene({
 
     const handleVisibility = () => setIsDocumentHidden(document.hidden);
     document.addEventListener('visibilitychange', handleVisibility);
+
+    let observer;
+    if (wrapperRef.current && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          setIsInView(entry.isIntersecting);
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(wrapperRef.current);
+    }
+
     return () => {
       mq.removeEventListener?.('change', syncMotion);
       document.removeEventListener('visibilitychange', handleVisibility);
+      observer?.disconnect();
     };
   }, []);
 
@@ -448,14 +481,22 @@ export default function InfrastructureScene({
     return <TopologyFallback />;
   }
 
+  const maxDpr = qualityTier === 'low' ? 1 : isMobile ? 1.25 : 1.5;
+  const isPaused = isDocumentHidden || !isInView;
+
   return (
     <div
+      ref={wrapperRef}
       className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#050506]"
       aria-hidden="true"
     >
       <Canvas
-        dpr={[1, qualityTier === 'low' ? 1 : isMobile ? 1.25 : 1.5]}
-        frameloop={isDocumentHidden ? 'never' : 'always'}
+        dpr={[1, maxDpr]}
+        frameloop={isPaused ? 'never' : 'always'}
+        onCreated={({ gl }) => {
+          const nativeDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+          gl.setPixelRatio(Math.min(nativeDpr, 1.5));
+        }}
         camera={{ position: [0, 0.22, 9.4], fov: 42, near: 0.1, far: 140 }}
         gl={{
           antialias: false,
@@ -473,10 +514,17 @@ export default function InfrastructureScene({
           <GalaxyBackdropDome
             scrollRef={scrollRef}
             reducedMotion={reducedMotion}
-            isDocumentHidden={isDocumentHidden}
+            isPaused={isPaused}
+            isMobile={isMobile}
+            qualityTier={qualityTier}
           />
           <ProceduralForgeEnvironment />
-          <VolcanicStarDust reducedMotion={reducedMotion} isDocumentHidden={isDocumentHidden} />
+          <VolcanicStarDust
+            reducedMotion={reducedMotion}
+            isPaused={isPaused}
+            isMobile={isMobile}
+            qualityTier={qualityTier}
+          />
           <Suspense fallback={null}>
             <PlanetaryHorizon
               scrollRef={scrollRef}
@@ -484,6 +532,7 @@ export default function InfrastructureScene({
               reducedMotion={reducedMotion}
               isMobile={isMobile}
               qualityTier={qualityTier}
+              isPaused={isPaused}
             />
           </Suspense>
           <TopologyRig
@@ -494,8 +543,11 @@ export default function InfrastructureScene({
             timelineFocus={timelineFocus}
             surgeTrigger={surgeTrigger}
             reducedMotion={reducedMotion}
+            isMobile={isMobile}
+            qualityTier={qualityTier}
+            isPaused={isPaused}
           />
-          <ForgeBloom isMobile={isMobile} qualityTier={qualityTier} />
+          <ForgeBloom isMobile={isMobile} qualityTier={qualityTier} isPaused={isPaused} />
         </Suspense>
       </Canvas>
     </div>

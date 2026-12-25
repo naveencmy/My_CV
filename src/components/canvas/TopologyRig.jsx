@@ -385,6 +385,9 @@ export default function TopologyRig({
   timelineFocus = { index: 0, accent: '#D9822B' },
   surgeTrigger = 0,
   reducedMotion = false,
+  isMobile = false,
+  qualityTier = 'high',
+  isPaused = false,
 }) {
   const { scene: gltfScene } = useGLTF(MODEL_URL, DRACO_PATH);
   const { scene, viewport, gl, size } = useThree();
@@ -475,10 +478,11 @@ export default function TopologyRig({
     });
 
     // 1. Existing 3 Concentric Dyson Forge Rings (world positions & radii preserved)
+    const compactScene = isMobile || qualityTier !== 'high';
     const ringSpecs = [
-      { r: 1.72, tube: 0.048, tilt: [0.52, 0.18, 0.32], radialSegs: 64 },
-      { r: 2.15, tube: 0.056, tilt: [-0.46, -0.32, 0.58], radialSegs: 72 },
-      { r: 2.58, tube: 0.044, tilt: [0.28, 0.68, -0.38], radialSegs: 80 },
+      { r: 1.72, tube: 0.048, tilt: [0.52, 0.18, 0.32], radialSegs: compactScene ? 36 : 56 },
+      { r: 2.15, tube: 0.056, tilt: [-0.46, -0.32, 0.58], radialSegs: compactScene ? 40 : 64 },
+      { r: 2.58, tube: 0.044, tilt: [0.28, 0.68, -0.38], radialSegs: compactScene ? 44 : 72 },
     ];
 
     const ringGeos = ringSpecs.map((spec, idx) => {
@@ -523,9 +527,9 @@ export default function TopologyRig({
     const beamXform = orientBetween(beamStart, beamEnd);
 
     // GPGPU ThreadField + LoomStructure + LoomCore Focuser spaced well clear of both Hero text and Core rings
-    const isCompactInit = typeof window !== 'undefined' && window.innerWidth < 768;
+    const isCompactInit = isMobile || qualityTier !== 'high';
     const focuserScale = 0.22;
-    const focuser = createBeamFocuser(gl, { isCompact: isCompactInit, scale: focuserScale });
+    const focuser = createBeamFocuser(gl, { isCompact: isCompactInit, qualityTier, scale: focuserScale });
     const focuserPos = new THREE.Vector3().lerpVectors(beamEnd, starOrigin, 0.265);
     const focuserQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), beamDir);
 
@@ -571,13 +575,13 @@ export default function TopologyRig({
     });
 
     // 3. 360-Degree Volumetric Radial God Rays fanning outward in Fibonacci sphere directions
-    const rayCount = 16;
+    const rayCount = qualityTier === 'low' ? 8 : isMobile ? 10 : 14;
     const rayPositions = [];
     const rayNormals = [];
     const rayUvs = [];
     const rayPhases = [];
     const rayIndices = [];
-    const baseCone = new THREE.ConeGeometry(0.42, 4.8, 8, 1, true);
+    const baseCone = new THREE.ConeGeometry(0.42, 4.8, compactScene ? 6 : 8, 1, true);
     baseCone.translate(0, -2.4, 0);
     baseCone.rotateX(Math.PI);
 
@@ -654,8 +658,8 @@ export default function TopologyRig({
       blending: THREE.AdditiveBlending,
     });
 
-    // 5. 650 Orbiting & 360° Scattering Molten Embers
-    const emberCount = 650;
+    // 5. Orbiting & 360° Scattering Molten Embers (scaled for device tier)
+    const emberCount = qualityTier === 'low' ? 160 : isMobile ? 280 : 480;
     const emberPos = new Float32Array(emberCount * 3);
     const emberSeeds = new Float32Array(emberCount * 4);
     const emberTilts = new Float32Array(emberCount);
@@ -710,7 +714,7 @@ export default function TopologyRig({
       embersGeo,
       embersMat,
     };
-  }, []);
+  }, [gl, isMobile, qualityTier]);
 
   useEffect(() => {
     return () => {
@@ -743,7 +747,7 @@ export default function TopologyRig({
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     return () => window.removeEventListener('pointermove', onPointerMove);
-  }, []);
+  }, [gl, isMobile, qualityTier]);
 
   const scratch = useMemo(
     () => ({
@@ -761,6 +765,7 @@ export default function TopologyRig({
   );
 
   useFrame((state, delta) => {
+    if (isPaused) return;
     const dt = Math.min(delta, 0.05);
     const t = reducedMotion ? 0 : state.clock.getElapsedTime();
 

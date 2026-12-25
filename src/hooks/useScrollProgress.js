@@ -101,7 +101,8 @@ export function useScrollProgress(onSectionChange) {
       }
     };
 
-    update();
+    // Defer initial DOM geometry reads to the first animation frame to avoid forced mount reflow
+    rafId = window.requestAnimationFrame(update);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
 

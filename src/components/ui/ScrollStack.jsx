@@ -37,29 +37,42 @@ export default function ScrollStack({
   const count = items.length;
 
   useEffect(() => {
+    let rafId = null;
     const updateSize = () => {
+      rafId = null;
       setViewport({
         w: window.innerWidth || 1280,
         h: window.innerHeight || 800,
       });
     };
-    updateSize();
-    window.addEventListener('resize', updateSize, { passive: true });
-    return () => window.removeEventListener('resize', updateSize);
+    const scheduleSize = () => {
+      if (rafId === null) rafId = window.requestAnimationFrame(updateSize);
+    };
+    scheduleSize();
+    window.addEventListener('resize', scheduleSize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', scheduleSize);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   useEffect(() => {
     if (count <= 1) return undefined;
 
     let rafId = null;
+    let layoutDirty = true;
 
     const tick = () => {
-      const el = containerRef.current;
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-        const scrolled = Math.min(totalScrollable, Math.max(0, -rect.top));
-        targetRef.current = (scrolled / totalScrollable) * (count - 1);
+      rafId = null;
+      if (layoutDirty) {
+        layoutDirty = false;
+        const el = containerRef.current;
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+          const scrolled = Math.min(totalScrollable, Math.max(0, -rect.top));
+          targetRef.current = (scrolled / totalScrollable) * (count - 1);
+        }
       }
 
       const lerpFactor = smooth <= 0 ? 1 : Math.min(1, 1 - smooth * 4.5 + 0.12);
@@ -75,11 +88,24 @@ export default function ScrollStack({
         }
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      if (layoutDirty || Math.abs(targetRef.current - progressRef.current) > 0.0005) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
+    const markDirty = () => {
+      layoutDirty = true;
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    window.addEventListener('scroll', markDirty, { passive: true });
+    window.addEventListener('resize', markDirty, { passive: true });
     rafId = window.requestAnimationFrame(tick);
     return () => {
+      window.removeEventListener('scroll', markDirty);
+      window.removeEventListener('resize', markDirty);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [count, onIndexChange, smooth]);

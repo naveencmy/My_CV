@@ -78,6 +78,7 @@ export default function PlanetaryHorizon({
   reducedMotion = false,
   isMobile = false,
   qualityTier = 'high',
+  isPaused = false,
 }) {
   const groupRef = useRef(null);
   const crustRef = useRef(null);
@@ -451,6 +452,7 @@ export default function PlanetaryHorizon({
   }, [atmoGeo, atmoMat, flareGeo, flareMat, clonedMaterials]);
 
   useFrame((state, delta) => {
+    if (isPaused) return;
     const dt = Math.min(delta, 0.05);
     const t = reducedMotion ? 0 : state.clock.getElapsedTime();
     const dispatchP = THREE.MathUtils.clamp(scrollRef?.current?.dispatchProgress ?? 0, 0, 1);

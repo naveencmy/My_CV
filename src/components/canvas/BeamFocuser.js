@@ -823,12 +823,13 @@ void main() {
  * - LoomCore plasma sheath & fiery horn corona
  */
 export function createBeamFocuser(renderer, opts = {}) {
-  const isCompact = Boolean(opts.isCompact);
+  const isLow = opts.qualityTier === 'low';
+  const isCompact = Boolean(opts.isCompact) || isLow;
   const focuserScale = opts.scale ?? 0.265;
-  const threadCount = isCompact ? 760 : 1350;
-  const heroCount = isCompact ? 110 : 185;
-  const samples = isCompact ? 108 : 144;
-  const sparkCount = isCompact ? 380 : 720;
+  const threadCount = isLow ? 360 : isCompact ? 560 : 1050;
+  const heroCount = isLow ? 70 : isCompact ? 95 : 160;
+  const samples = isLow ? 64 : isCompact ? 84 : 120;
+  const sparkCount = isLow ? 160 : isCompact ? 260 : 520;
 
   const group = new THREE.Group();
   const mouthGroup = new THREE.Group();
@@ -868,15 +869,17 @@ export function createBeamFocuser(renderer, opts = {}) {
   const partsFlange = { dark: [], mid: [], bright: [], glow: [], glowCool: [] };
 
   // --- Mouth + Horn cone + Reeds + Prongs
-  partsMouth.dark.push(ring(X_MOUTH, R_MOUTH, 0.16, 0.17, 144));
-  partsMouth.mid.push(ring(X_MOUTH - 0.13, R_MOUTH + 0.07, 0.06, 0.09, 144));
-  partsMouth.mid.push(ring(X_MOUTH + 0.15, R_MOUTH - 0.06, 0.06, 0.07, 144));
-  partsMouth.bright.push(ring(X_MOUTH - 0.05, R_MOUTH + 0.095, 0.022, 0.02, 144));
-  partsMouth.bright.push(ring(X_MOUTH + 0.05, R_MOUTH + 0.095, 0.022, 0.02, 144));
-  partsMouth.glow.push(ring(X_MOUTH + 0.09, R_MOUTH - 0.1, 0.014, 0.012, 144));
+  const mouthSegs = isCompact ? 72 : 112;
+  partsMouth.dark.push(ring(X_MOUTH, R_MOUTH, 0.16, 0.17, mouthSegs));
+  partsMouth.mid.push(ring(X_MOUTH - 0.13, R_MOUTH + 0.07, 0.06, 0.09, mouthSegs));
+  partsMouth.mid.push(ring(X_MOUTH + 0.15, R_MOUTH - 0.06, 0.06, 0.07, mouthSegs));
+  partsMouth.bright.push(ring(X_MOUTH - 0.05, R_MOUTH + 0.095, 0.022, 0.02, mouthSegs));
+  partsMouth.bright.push(ring(X_MOUTH + 0.05, R_MOUTH + 0.095, 0.022, 0.02, mouthSegs));
+  partsMouth.glow.push(ring(X_MOUTH + 0.09, R_MOUTH - 0.1, 0.014, 0.012, mouthSegs));
 
-  for (let i = 0; i < 84; i++) {
-    const phi = (i / 84) * TAU;
+  const reedCount = isCompact ? 48 : 72;
+  for (let i = 0; i < reedCount; i++) {
+    const phi = (i / reedCount) * TAU;
     partsMouth.mid.push(
       beam(onAxis(X_MOUTH + 0.02, R_MOUTH - 0.08, phi), onAxis(X_MOUTH + 0.08, R_MOUTH - 0.28, phi), AX, 0.011, 0.03)
     );
@@ -1080,7 +1083,8 @@ export function createBeamFocuser(renderer, opts = {}) {
     const r = (T_R_MOUTH + (T_R_CORE - T_R_MOUTH) * k) * 1.2 + 0.02;
     lathePts.push(new THREE.Vector2(r, x));
   }
-  const sheathGeo = new THREE.LatheGeometry(lathePts, 56).rotateZ(-Math.PI / 2);
+  const latheSteps = isCompact ? 32 : 56;
+  const sheathGeo = new THREE.LatheGeometry(lathePts, latheSteps).rotateZ(-Math.PI / 2);
   const sheathMat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },

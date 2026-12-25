@@ -453,11 +453,13 @@ export default function MetroTimelineSection({ onStationFocus }) {
   useEffect(() => {
     const el = stageRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const syncW = () => {
-      if (el.clientWidth > 0) setStageWidth(el.clientWidth);
-    };
-    syncW();
-    const ro = new ResizeObserver(syncW);
+    const ro = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect?.width;
+      if (width > 0) {
+        const rounded = Math.round(width);
+        setStageWidth((prev) => (prev === rounded ? prev : rounded));
+      }
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

@@ -142,17 +142,34 @@ export default function TiltedIconDock({ items = [] }) {
       if (!slot) return i * 32 + 20;
       return slot.offsetLeft + slot.offsetWidth / 2;
     });
-    centersRef.current = measured;
-    setCenters(measured);
+    const prev = centersRef.current;
+    const changed =
+      prev.length !== measured.length || measured.some((val, idx) => val !== prev[idx]);
+    if (changed) {
+      centersRef.current = measured;
+      setCenters(measured);
+    }
   }, [items]);
 
   useEffect(() => {
-    measureCenters();
     const row = rowRef.current;
-    if (!row || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(measureCenters);
-    ro.observe(row);
-    return () => ro.disconnect();
+    if (!row) return undefined;
+
+    if (typeof ResizeObserver !== 'undefined') {
+      let rafId = null;
+      const ro = new ResizeObserver(() => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        rafId = window.requestAnimationFrame(measureCenters);
+      });
+      ro.observe(row);
+      return () => {
+        if (rafId !== null) window.cancelAnimationFrame(rafId);
+        ro.disconnect();
+      };
+    }
+
+    const rafId = window.requestAnimationFrame(measureCenters);
+    return () => window.cancelAnimationFrame(rafId);
   }, [measureCenters]);
 
   const setFocusedIndex = useCallback(
