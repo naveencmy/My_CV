@@ -8,6 +8,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import PlanetaryHorizon from './PlanetaryHorizon';
 import TopologyFallback from './TopologyFallback';
 import TopologyRig from './TopologyRig';
+import WebGLErrorBoundary from './WebGLErrorBoundary';
 
 /**
  * Generates a lightweight offline PMREM environment baked in < 5ms on GPU
@@ -433,7 +434,10 @@ export default function InfrastructureScene({
   qualityTier = 'high',
   isMobile = false,
 }) {
-  const [webglSupported, setWebglSupported] = useState(true);
+  const [webglSupported, setWebglSupported] = useState(
+    () => typeof window !== 'undefined' && 'WebGLRenderingContext' in window
+  );
+  const [canvasReady, setCanvasReady] = useState(false);
   const [isDocumentHidden, setIsDocumentHidden] = useState(
     typeof document !== 'undefined' ? document.hidden : false
   );
@@ -443,11 +447,9 @@ export default function InfrastructureScene({
   const corePosRef = useRef(new THREE.Vector3(2.5, 0, 0));
 
   useEffect(() => {
-    try {
-      const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
-      if (!gl) setWebglSupported(false);
-    } catch {
+    if (typeof window === 'undefined') return undefined;
+
+    if (!('WebGLRenderingContext' in window)) {
       setWebglSupported(false);
     }
 
@@ -460,20 +462,39 @@ export default function InfrastructureScene({
     document.addEventListener('visibilitychange', handleVisibility);
 
     let observer;
-    if (wrapperRef.current && typeof IntersectionObserver !== 'undefined') {
+    let resizeObserver;
+    let mountRafId;
+    const el = wrapperRef.current;
+
+    if (el && typeof ResizeObserver !== 'undefined') {
+      // Wait for post-layout ResizeObserver entry before mounting Canvas to prevent forced mount reflow
+      resizeObserver = new ResizeObserver((entries) => {
+        if (entries[0]?.contentRect?.width > 0) {
+          setCanvasReady(true);
+          resizeObserver.disconnect();
+        }
+      });
+      resizeObserver.observe(el);
+    } else {
+      mountRafId = window.requestAnimationFrame(() => setCanvasReady(true));
+    }
+
+    if (el && typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
         ([entry]) => {
           setIsInView(entry.isIntersecting);
         },
         { threshold: 0.01 }
       );
-      observer.observe(wrapperRef.current);
+      observer.observe(el);
     }
 
     return () => {
       mq.removeEventListener?.('change', syncMotion);
       document.removeEventListener('visibilitychange', handleVisibility);
       observer?.disconnect();
+      resizeObserver?.disconnect();
+      if (mountRafId !== undefined) window.cancelAnimationFrame(mountRafId);
     };
   }, []);
 
@@ -485,71 +506,76 @@ export default function InfrastructureScene({
   const isPaused = isDocumentHidden || !isInView;
 
   return (
-    <div
-      ref={wrapperRef}
-      className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#050506]"
-      aria-hidden="true"
-    >
-      <Canvas
-        dpr={[1, maxDpr]}
-        frameloop={isPaused ? 'never' : 'always'}
-        onCreated={({ gl }) => {
-          const nativeDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-          gl.setPixelRatio(Math.min(nativeDpr, 1.5));
-        }}
-        camera={{ position: [0, 0.22, 9.4], fov: 42, near: 0.1, far: 140 }}
-        gl={{
-          antialias: false,
-          powerPreference: 'high-performance',
-          alpha: false,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.04,
-        }}
+    <WebGLErrorBoundary>
+      <div
+        ref={wrapperRef}
+        className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[#050506]"
+        aria-hidden="true"
       >
-        <color attach="background" args={['#050506']} />
-        <fogExp2 attach="fog" args={['#050506', 0.002]} />
-        <ambientLight intensity={0.28} color="#2B2620" />
+        {canvasReady && (
+          <Canvas
+            dpr={[1, maxDpr]}
+            resize={{ scroll: false, debounce: 50 }}
+            frameloop={isPaused ? 'never' : 'always'}
+            onCreated={({ gl }) => {
+              const nativeDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+              gl.setPixelRatio(Math.min(nativeDpr, 1.5));
+            }}
+            camera={{ position: [0, 0.22, 9.4], fov: 42, near: 0.1, far: 140 }}
+            gl={{
+              antialias: false,
+              powerPreference: 'high-performance',
+              alpha: false,
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.04,
+            }}
+          >
+            <color attach="background" args={['#050506']} />
+            <fogExp2 attach="fog" args={['#050506', 0.002]} />
+            <ambientLight intensity={0.28} color="#2B2620" />
 
-        <Suspense fallback={null}>
-          <GalaxyBackdropDome
-            scrollRef={scrollRef}
-            reducedMotion={reducedMotion}
-            isPaused={isPaused}
-            isMobile={isMobile}
-            qualityTier={qualityTier}
-          />
-          <ProceduralForgeEnvironment />
-          <VolcanicStarDust
-            reducedMotion={reducedMotion}
-            isPaused={isPaused}
-            isMobile={isMobile}
-            qualityTier={qualityTier}
-          />
-          <Suspense fallback={null}>
-            <PlanetaryHorizon
-              scrollRef={scrollRef}
-              corePosRef={corePosRef}
-              reducedMotion={reducedMotion}
-              isMobile={isMobile}
-              qualityTier={qualityTier}
-              isPaused={isPaused}
-            />
-          </Suspense>
-          <TopologyRig
-            scrollRef={scrollRef}
-            corePosRef={corePosRef}
-            activeSystemIndex={activeSystemIndex}
-            stanceFocus={stanceFocus}
-            timelineFocus={timelineFocus}
-            surgeTrigger={surgeTrigger}
-            reducedMotion={reducedMotion}
-            isMobile={isMobile}
-            qualityTier={qualityTier}
-            isPaused={isPaused}
-          />
-          <ForgeBloom isMobile={isMobile} qualityTier={qualityTier} isPaused={isPaused} />
-        </Suspense>
-      </Canvas>
-    </div>
+            <Suspense fallback={null}>
+              <GalaxyBackdropDome
+                scrollRef={scrollRef}
+                reducedMotion={reducedMotion}
+                isPaused={isPaused}
+                isMobile={isMobile}
+                qualityTier={qualityTier}
+              />
+              <ProceduralForgeEnvironment />
+              <VolcanicStarDust
+                reducedMotion={reducedMotion}
+                isPaused={isPaused}
+                isMobile={isMobile}
+                qualityTier={qualityTier}
+              />
+              <Suspense fallback={null}>
+                <PlanetaryHorizon
+                  scrollRef={scrollRef}
+                  corePosRef={corePosRef}
+                  reducedMotion={reducedMotion}
+                  isMobile={isMobile}
+                  qualityTier={qualityTier}
+                  isPaused={isPaused}
+                />
+              </Suspense>
+              <TopologyRig
+                scrollRef={scrollRef}
+                corePosRef={corePosRef}
+                activeSystemIndex={activeSystemIndex}
+                stanceFocus={stanceFocus}
+                timelineFocus={timelineFocus}
+                surgeTrigger={surgeTrigger}
+                reducedMotion={reducedMotion}
+                isMobile={isMobile}
+                qualityTier={qualityTier}
+                isPaused={isPaused}
+              />
+              <ForgeBloom isMobile={isMobile} qualityTier={qualityTier} isPaused={isPaused} />
+            </Suspense>
+          </Canvas>
+        )}
+      </div>
+    </WebGLErrorBoundary>
   );
 }

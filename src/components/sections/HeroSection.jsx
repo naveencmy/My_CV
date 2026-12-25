@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { IDENTITY } from '../../data/portfolioData';
 import { DownloadGlyph, ExternalGlyph } from '../common/Glyphs';
 
@@ -27,12 +26,7 @@ export default function HeroSection({ onNavigate, onSurge }) {
         <div className="flex flex-col py-6 lg:flex-row lg:items-center lg:py-10">
           <div className="w-full lg:w-[46%]">
             {/* 1. Live Status Pill */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-7 inline-flex items-center gap-3 rounded-md border border-[#2B2620] bg-[#121110]/90 px-3.5 py-1.5 backdrop-blur-[18px]"
-            >
+            <div className="mb-7 inline-flex items-center gap-3 rounded-md border border-[#2B2620] bg-[#121110]/90 px-3.5 py-1.5 backdrop-blur-[18px]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D9822B] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F5C982]" />
@@ -40,47 +34,27 @@ export default function HeroSection({ onNavigate, onSurge }) {
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9C8F7E]">
                 01 / {IDENTITY.telemetryStatus}
               </span>
-            </motion.div>
+            </div>
 
-            {/* 2. H1 Display Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="whitespace-nowrap font-display text-[clamp(2.35rem,4.7vw,4.9rem)] uppercase leading-[0.95] tracking-[-0.02em] text-[#F7F5F0] drop-shadow-[0_4px_28px_rgba(5,5,6,0.92)]"
-            >
+            {/* 2. H1 Display Headline — rendered immediately at opacity: 1 for fast LCP */}
+            <h1 className="whitespace-nowrap font-display text-[clamp(2.35rem,4.7vw,4.9rem)] uppercase leading-[0.95] tracking-[-0.02em] text-[#F7F5F0] drop-shadow-[0_4px_28px_rgba(5,5,6,0.92)]">
               {IDENTITY.name}
-            </motion.h1>
+            </h1>
 
             {/* 3. Role Line */}
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-4 inline-block rounded border border-[#2B2620] bg-[#121110]/88 px-2.5 py-1 font-mono text-xs uppercase tracking-[0.14em] text-[#F5C982] backdrop-blur-sm sm:text-[13px]"
-            >
+            <p className="mt-4 inline-block rounded border border-[#2B2620] bg-[#121110]/88 px-2.5 py-1 font-mono text-xs uppercase tracking-[0.14em] text-[#F5C982] backdrop-blur-sm sm:text-[13px]">
               {IDENTITY.role}
-            </motion.p>
+            </p>
 
             {/* 4. Thesis Blockquote */}
-            <motion.blockquote
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7 max-w-[62ch] border-l-2 border-[#D9822B] pl-4"
-            >
+            <blockquote className="mt-7 max-w-[62ch] border-l-2 border-[#D9822B] pl-4">
               <p className="font-sans text-lg italic leading-[1.6] text-[#F7F5F0] drop-shadow-[0_2px_18px_rgba(5,5,6,0.9)] sm:text-xl">
                 &ldquo;{IDENTITY.tagline}&rdquo;
               </p>
-            </motion.blockquote>
+            </blockquote>
 
             {/* 5. CTA Action Group */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.34, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-auto mt-9 flex flex-wrap items-center gap-3.5"
-            >
+            <div className="pointer-events-auto mt-9 flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
                 aria-label="Inspect flagship Systems Stack"
@@ -111,7 +85,7 @@ export default function HeroSection({ onNavigate, onSurge }) {
                 <span>GITHUB.COM/{IDENTITY.githubHandle}</span>
                 <ExternalGlyph />
               </a>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

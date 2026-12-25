@@ -62,9 +62,22 @@ export function useDeviceProfile() {
       setProfile({ isMobile, qualityTier, saveData });
     };
 
-    evaluate();
-    window.addEventListener('resize', evaluate, { passive: true });
-    return () => window.removeEventListener('resize', evaluate);
+    let rafId = null;
+    const scheduleEvaluate = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          evaluate();
+        });
+      }
+    };
+
+    scheduleEvaluate();
+    window.addEventListener('resize', scheduleEvaluate, { passive: true });
+    return () => {
+      window.removeEventListener('resize', scheduleEvaluate);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return profile;

@@ -392,8 +392,7 @@ export default function TopologyRig({
   const { scene: gltfScene } = useGLTF(MODEL_URL, DRACO_PATH);
   const { scene, viewport, gl, size } = useThree();
 
-  const initialRigX =
-    typeof window !== 'undefined' && window.innerWidth < 768 ? 0.45 : 4.35;
+  const initialRigX = isMobile ? 0.45 : 4.35;
   const rigRef = useRef(null);
   const modelPivotRef = useRef(null);
   const ringPivotRef = useRef(null);
@@ -739,10 +738,16 @@ export default function TopologyRig({
     };
   }, [uruMaterials, forgeAssets]);
 
+  const sizeRef = useRef({ width: 1280, height: 720 });
+  sizeRef.current.width = size.width;
+  sizeRef.current.height = size.height;
+
   useEffect(() => {
     const onPointerMove = (e) => {
-      mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      const w = Math.max(1, sizeRef.current.width);
+      const h = Math.max(1, sizeRef.current.height);
+      mouseRef.current.x = (e.clientX / w) * 2 - 1;
+      mouseRef.current.y = -(e.clientY / h) * 2 + 1;
       mouseRef.current.movedAt = performance.now() * 0.001;
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
