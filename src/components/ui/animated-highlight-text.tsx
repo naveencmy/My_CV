@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, type Transition, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 type DrawContextValue = {
@@ -28,24 +28,40 @@ export function DrawnStroke({
   delay?: number;
 }) {
   const { hasDrawn, isHovered, reducedMotion } = useHighlightDraw();
+  const basePathRef = React.useRef<SVGPathElement>(null);
+  const [dashLength, setDashLength] = React.useState(48);
+
+  React.useLayoutEffect(() => {
+    const pathEl = basePathRef.current;
+    if (!pathEl || typeof pathEl.getTotalLength !== 'function') return;
+    const total = Math.ceil(pathEl.getTotalLength()) + 2;
+    if (Number.isFinite(total) && total > 0) {
+      setDashLength(total);
+    }
+  }, [d]);
+
+  const strokeTransition: Transition = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
 
   return (
     <>
       {/* Resting visible amber silhouette */}
-      <path d={d} stroke="rgba(245, 158, 11, 0.58)" strokeWidth={1.6} />
+      <path ref={basePathRef} d={d} stroke="rgba(245, 158, 11, 0.58)" strokeWidth={1.6} />
       {/* Active one-shot animated stroke draw in #f59e0b via DrawContext */}
       {(hasDrawn || isHovered) && (
         <motion.path
           d={d}
           stroke="#f59e0b"
           strokeWidth={1.85}
-          initial={reducedMotion ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0.45 }}
-          animate={{ pathLength: 1, opacity: 1 }}
-          transition={
+          strokeDasharray={dashLength}
+          initial={
             reducedMotion
-              ? { duration: 0 }
-              : { duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }
+              ? { strokeDashoffset: 0, opacity: 1 }
+              : { strokeDashoffset: dashLength, opacity: 0.45 }
           }
+          animate={{ strokeDashoffset: 0, opacity: 1 }}
+          transition={strokeTransition}
         />
       )}
     </>
@@ -222,6 +238,10 @@ export function Highlight({
           }),
   };
 
+  const tooltipTransition: Transition = reducedMotion
+    ? { duration: 0 }
+    : { duration: 0.16, ease: 'easeOut' };
+
   return (
     <DrawContext.Provider value={ctxValue}>
       <span
@@ -261,7 +281,7 @@ export function Highlight({
                     initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 2, scale: 0.97 }}
-                    transition={reducedMotion ? { duration: 0 } : { duration: 0.16, ease: 'easeOut' }}
+                    transition={tooltipTransition}
                     style={{
                       display: 'inline-block',
                       whiteSpace: 'nowrap',
