@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { BANNERS } from "../../assets";
 
 /**
  * Reading Morph Card — two-face inspection & multi-scene visiting card.
@@ -18,7 +19,7 @@ const FONT_HREF =
   "https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap";
 
 const DEFAULT_SCENES = [
-  { src: "/banner/AEGIS.png", alt: "System showcase scene", fit: "contain" },
+  { src: BANNERS.aegis, alt: "System showcase scene", fit: "contain" },
 ];
 
 const DEFAULT_STATS = [
@@ -610,8 +611,10 @@ export default function ReadingMorphCard({
                 src={sc.src}
                 alt={j === current ? sc.alt || title : ""}
                 aria-hidden={j === current ? undefined : true}
-                loading="eager"
+                loading="lazy"
                 decoding="async"
+                width={640}
+                height={400}
                 draggable={false}
                 style={{ maxWidth: "none", width: "100%", height: "100%" }}
               />

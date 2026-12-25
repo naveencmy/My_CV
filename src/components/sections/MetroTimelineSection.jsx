@@ -225,6 +225,8 @@ function StationMedia({ src, alt, hint, fit = 'cover', className = '' }) {
       <img
         src={src}
         alt={alt}
+        width={80}
+        height={48}
         loading="lazy"
         decoding="async"
         onError={() => setBroken(true)}

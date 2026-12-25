@@ -1,8 +1,10 @@
+import { SKILL_MEDIA } from '../../assets';
+
 const CUSTOM_PNG_ICONS = {
-  'google-adk': { src: '/icons/skills/google-adk.png', bg: '#242938' },
-  'genai-sec': { src: '/icons/skills/gen-ai-security.png', bg: '#242938' },
-  'explainable-ai': { src: '/icons/skills/xai.webp', bg: '#FFFFFF' },
-  hmac: { src: '/icons/skills/hmac-sha256.png', bg: '#CBD5E1' },
+  'google-adk': { src: SKILL_MEDIA.googleAdk, bg: '#242938' },
+  'genai-sec': { src: SKILL_MEDIA.genAiSecurity, bg: '#242938' },
+  'explainable-ai': { src: SKILL_MEDIA.xai, bg: '#FFFFFF' },
+  hmac: { src: SKILL_MEDIA.hmacSha256, bg: '#CBD5E1' },
 };
 
 /**
