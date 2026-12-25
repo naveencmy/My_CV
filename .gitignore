@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Diagram source HTMLs (exported SVGs live in public/architecture/)
+diagrams/
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment & logs
+.env
+.env.*
+*.local
+*.log

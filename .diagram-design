@@ -1,0 +1,12 @@
+profile: nidavellir-obsidian
+skin: dark
+paper: "#050506"
+paper_2: "#121110"
+ink: "#F7F5F0"
+muted: "#9C8F7E"
+soft: "#B5AA99"
+accent: "#D9822B"
+link: "#F5C982"
+rule: "rgba(247, 245, 240, 0.14)"
+rule_solid: "#2B2620"
+accent_tint: "rgba(217, 130, 43, 0.12)"

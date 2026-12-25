@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1160 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-dayflow-title arch-dayflow-desc" id="arch-dayflow-root">
+        <title id="arch-dayflow-title">DayFlow HRMS &amp; Async BullMQ Worker Pipeline</title>
+        <desc id="arch-dayflow-desc">Architecture diagram of DayFlow_V0.1 showing HRMS Swagger client, Express API core, Pino request logger, Workflow service, BullMQ email-queue, node-cron scheduler, Redis queue store, and Prisma PostgreSQL.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #arch-dayflow-root { --paper:       #050506;
+      --paper-2:     #121110;
+      --ink:         #F7F5F0;
+      --muted:       #B5AA99;
+      --soft:        #9C8F7E;
+      --accent:      #D9822B;
+      --accent-tint: rgba(217, 130, 43, 0.14);
+      --link:        #F5C982;
+      --link-tint:   rgba(245, 201, 130, 0.10);
+      --rule:        rgba(247, 245, 240, 0.16);
+      --rule-solid:  #2B2620;
+      --font-sans:   'Geist', system-ui, -apple-system, sans-serif;
+      --font-serif:  'Instrument Serif', Georgia, serif;
+      --font-mono:   'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #arch-dayflow-root { font-family: var(--font-sans); color: var(--ink); }
+      #arch-dayflow-root .subtitle { font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+      max-width: 72ch; }
+      #arch-dayflow-root .diagram-container { width: 100%;
+      overflow-x: auto;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem; }
+      #arch-dayflow-root .zone { fill: rgba(247, 245, 240, 0.025); stroke: var(--rule); stroke-width: 1; stroke-dasharray: 4 3; }
+      #arch-dayflow-root .zone-mask { fill: var(--paper); }
+      #arch-dayflow-root .zone-label { font-family: var(--font-mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.14em; fill: var(--soft); }
+      #arch-dayflow-root .edge { fill: none; stroke: var(--muted); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+      #arch-dayflow-root .edge-focal { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      #arch-dayflow-root .edge-link { fill: none; stroke: var(--link); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+      #arch-dayflow-root .label-mask { fill: var(--paper); }
+      #arch-dayflow-root .arrow-label { font-family: var(--font-mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.08em; fill: var(--muted); }
+      #arch-dayflow-root .arrow-label-focal { fill: var(--accent); }
+      #arch-dayflow-root .arrow-label-link { fill: var(--link); }
+      #arch-dayflow-root .node-mask { fill: var(--paper); }
+      #arch-dayflow-root .node-box { fill: var(--paper-2); stroke: var(--rule); stroke-width: 1.1; }
+      #arch-dayflow-root .node-focal { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.4; }
+      #arch-dayflow-root .node-link { fill: var(--link-tint); stroke: var(--link); stroke-width: 1.2; }
+      #arch-dayflow-root .node-tag { fill: rgba(247, 245, 240, 0.08); }
+      #arch-dayflow-root .node-tag-focal { fill: rgba(217, 130, 43, 0.24); }
+      #arch-dayflow-root .node-tag-link { fill: rgba(245, 201, 130, 0.22); }
+      #arch-dayflow-root .node-tag-text { font-family: var(--font-mono); font-size: 8px; font-weight: 600; letter-spacing: 0.08em; fill: var(--muted); }
+      #arch-dayflow-root .node-tag-text-focal { fill: var(--link); }
+      #arch-dayflow-root .node-tag-text-link { fill: var(--link); }
+      #arch-dayflow-root .node-name { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: var(--ink); }
+      #arch-dayflow-root .node-sub { font-family: var(--font-mono); font-size: 9px; font-weight: 400; fill: var(--muted); }
+      #arch-dayflow-root .legend-rule { stroke: var(--rule); stroke-width: 1; }
+      #arch-dayflow-root .legend-text { font-family: var(--font-mono); font-size: 9px; fill: var(--soft); }
+      #arch-dayflow-root .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+      #arch-dayflow-root .card-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--soft); display: inline-block; }
+      #arch-dayflow-root .card-dot.accent { background: var(--accent); }
+      #arch-dayflow-root .card-dot.link { background: var(--link); }
+      @media print {
+#arch-dayflow-root .diagram-container { overflow-x: visible; border: none; padding: 0; }
+}</style>
+          <marker id="arch-dayflow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#B5AA99" />
+          </marker>
+          <marker id="arch-dayflow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#D9822B" />
+          </marker>
+          <marker id="arch-dayflow-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#F5C982" />
+          </marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#050506" />
+
+        <!-- Layer 1: Flat Zones -->
+      <rect class="zone" x="24" y="56" width="240" height="376" rx="8" />
+      <rect class="zone-mask" x="36" y="60" width="142" height="12" rx="2" />
+      <text class="zone-label" x="42" y="69">CLIENT &amp; EXPRESS EDGE</text>
+      <rect class="zone" x="312" y="56" width="520" height="376" rx="8" />
+      <rect class="zone-mask" x="324" y="60" width="172" height="12" rx="2" />
+      <text class="zone-label" x="330" y="69">DOMAIN, QUEUES &amp; TELEMETRY</text>
+      <rect class="zone" x="888" y="56" width="248" height="376" rx="8" />
+      <rect class="zone-mask" x="900" y="60" width="142" height="12" rx="2" />
+      <text class="zone-label" x="906" y="69">REDIS &amp; PRISMA STORES</text>
+
+        <!-- Layer 2: Orthogonal Connectors -->
+      <line class="edge" x1="144" y1="184" x2="144" y2="296" marker-end="url(#arch-dayflow-arrow)" />
+      <path class="edge-link" d="M244 324 L268 324 Q276 324 276 316 L276 152 Q276 144 284 144 L332 144" stroke-dasharray="4 3" marker-end="url(#arch-dayflow-arrow-link)" />
+      <line class="edge" x1="244" y1="348" x2="332" y2="348" marker-end="url(#arch-dayflow-arrow)" />
+      <path class="edge-focal" d="M532 324 L564 324 Q572 324 572 316 L572 152 Q572 144 580 144 L612 144" marker-end="url(#arch-dayflow-arrow-accent)" />
+      <line class="edge-link" x1="612" y1="132" x2="532" y2="132" stroke-dasharray="4 3" marker-end="url(#arch-dayflow-arrow-link)" />
+      <line class="edge" x1="812" y1="144" x2="908" y2="144" marker-end="url(#arch-dayflow-arrow)" />
+      <line class="edge" x1="532" y1="348" x2="612" y2="348" marker-end="url(#arch-dayflow-arrow)" />
+      <line class="edge" x1="812" y1="336" x2="908" y2="336" marker-end="url(#arch-dayflow-arrow)" />
+      <path class="edge" d="M432 376 L432 400 Q432 408 440 408 L1000 408 Q1008 408 1008 400 L1008 376" marker-end="url(#arch-dayflow-arrow)" />
+
+        <!-- Layer 3: Arrow Label Masks & Labels (6-10px clear of lines) -->
+      <rect class="label-mask" x="152" y="232" width="76" height="12" rx="2" />
+      <text class="arrow-label" x="190.0" y="241" text-anchor="middle">REST / JSON</text>
+      <rect class="label-mask" x="244" y="212" width="64" height="12" rx="2" />
+      <text class="arrow-label arrow-label-link" x="276.0" y="221" text-anchor="middle">REQ TRACE</text>
+      <rect class="label-mask" x="256" y="360" width="58" height="12" rx="2" />
+      <text class="arrow-label" x="285.0" y="369" text-anchor="middle">DISPATCH</text>
+      <rect class="label-mask" x="528" y="216" width="76" height="12" rx="2" />
+      <text class="arrow-label arrow-label-focal" x="566.0" y="225" text-anchor="middle">ENQUEUE JOB</text>
+      <rect class="label-mask" x="536" y="112" width="76" height="12" rx="2" />
+      <text class="arrow-label arrow-label-link" x="574.0" y="121" text-anchor="middle">WORKER LOGS</text>
+      <rect class="label-mask" x="820" y="124" width="82" height="12" rx="2" />
+      <text class="arrow-label" x="861.0" y="133" text-anchor="middle">BULLMQ BLPOP</text>
+      <rect class="label-mask" x="536" y="360" width="58" height="12" rx="2" />
+      <text class="arrow-label" x="565.0" y="369" text-anchor="middle">SCHEDULE</text>
+      <rect class="label-mask" x="820" y="316" width="70" height="12" rx="2" />
+      <text class="arrow-label" x="855.0" y="325" text-anchor="middle">PRISMA TXN</text>
+      <rect class="label-mask" x="680" y="388" width="70" height="12" rx="2" />
+      <text class="arrow-label" x="715.0" y="397" text-anchor="middle">ACID WRITE</text>
+
+        <!-- Layer 4: Nodes (Mask -> Box -> Tag -> Title -> Sublabel) -->
+      <g>
+        <rect class="node-mask" x="44" y="104" width="200" height="80" rx="6" />
+        <rect class="node-box" x="44" y="104" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="56" y="114" width="24" height="12" rx="2" />
+        <text class="node-tag-text" x="68.0" y="123" text-anchor="middle">UI</text>
+        <text class="node-name" x="56" y="142">HRMS + Swagger Docs</text>
+        <text class="node-sub" x="56" y="158">/api-docs OpenAPI UI</text>
+      <text class="node-sub" x="56" y="172">Helmet · CORS Origins</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="44" y="296" width="200" height="80" rx="6" />
+        <rect class="node-box" x="44" y="296" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="56" y="306" width="26" height="12" rx="2" />
+        <text class="node-tag-text" x="69.0" y="315" text-anchor="middle">API</text>
+        <text class="node-name" x="56" y="334">Express /api/v1</text>
+        <text class="node-sub" x="56" y="350">Mounted /v1 &amp; /api</text>
+      <text class="node-sub" x="56" y="364">GET /health Probes</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="332" y="104" width="200" height="80" rx="6" />
+        <rect class="node-box node-link" x="332" y="104" width="200" height="80" rx="6" />
+        <rect class="node-tag node-tag-link" x="344" y="114" width="26" height="12" rx="2" />
+        <text class="node-tag-text node-tag-text-link" x="357.0" y="123" text-anchor="middle">OBS</text>
+        <text class="node-name" x="344" y="142">Pino Req Logger</text>
+        <text class="node-sub" x="344" y="158">config/logger.js JSON</text>
+      <text class="node-sub" x="344" y="172">requestLogger MW</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="332" y="296" width="200" height="80" rx="6" />
+        <rect class="node-box node-focal" x="332" y="296" width="200" height="80" rx="6" />
+        <rect class="node-tag node-tag-focal" x="344" y="306" width="32" height="12" rx="2" />
+        <text class="node-tag-text node-tag-text-focal" x="360.0" y="315" text-anchor="middle">CORE</text>
+        <text class="node-name" x="344" y="334">HR &amp; Payroll Domain</text>
+        <text class="node-sub" x="344" y="350">Prisma ACID Services</text>
+      <text class="node-sub" x="344" y="364">Sync Email Fallback</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="612" y="104" width="200" height="80" rx="6" />
+        <rect class="node-box" x="612" y="104" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="624" y="114" width="26" height="12" rx="2" />
+        <text class="node-tag-text" x="637.0" y="123" text-anchor="middle">JOB</text>
+        <text class="node-name" x="624" y="142">BullMQ email-queue</text>
+        <text class="node-sub" x="624" y="158">3x Exp Backoff (2s)</text>
+      <text class="node-sub" x="624" y="172">completed / failed Hook</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="612" y="296" width="200" height="80" rx="6" />
+        <rect class="node-box" x="612" y="296" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="624" y="306" width="26" height="12" rx="2" />
+        <text class="node-tag-text" x="637.0" y="315" text-anchor="middle">JOB</text>
+        <text class="node-name" x="624" y="334">Cron Dispatcher</text>
+        <text class="node-sub" x="624" y="350">jobs/cron.js Schedule</text>
+      <text class="node-sub" x="624" y="364">Leave &amp; Shift Batches</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="908" y="104" width="200" height="80" rx="6" />
+        <rect class="node-box" x="908" y="104" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="920" y="114" width="26" height="12" rx="2" />
+        <text class="node-tag-text" x="933.0" y="123" text-anchor="middle">MEM</text>
+        <text class="node-name" x="920" y="142">Redis Broker</text>
+        <text class="node-sub" x="920" y="158">Queue &amp; Retry State</text>
+      <text class="node-sub" x="920" y="172">Graceful Unavail Guard</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="908" y="296" width="200" height="80" rx="6" />
+        <rect class="node-box" x="908" y="296" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="920" y="306" width="24" height="12" rx="2" />
+        <text class="node-tag-text" x="932.0" y="315" text-anchor="middle">DB</text>
+        <text class="node-name" x="920" y="334">Prisma PostgreSQL</text>
+        <text class="node-sub" x="920" y="350">Employee · Leave · Pay</text>
+      <text class="node-sub" x="920" y="364">prisma/ Schema Models</text>
+      </g>
+
+        <!-- Layer 5: Horizontal Legend Strip -->
+      <line class="legend-rule" x1="24" y1="452" x2="1136" y2="452" />
+      <rect x="24" y="472" width="12" height="12" rx="2" fill="#121110" stroke="#f7f5f0" stroke-width="1" stroke-opacity="0.16" />
+      <text class="legend-text" x="42" y="481">Service / DB</text>
+      <rect x="146" y="472" width="12" height="12" rx="2" fill="#d9822b" stroke="#D9822B" stroke-width="1.2" fill-opacity="0.14" />
+      <text class="legend-text" x="164" y="481">Core Enqueue Path</text>
+      <line x1="298" y1="478" x2="314" y2="478" stroke="#F5C982" stroke-width="1.6" />
+      <text class="legend-text" x="320" y="481">Pino Telemetry Stream</text>
+      <line x1="478" y1="478" x2="494" y2="478" stroke="#B5AA99" stroke-width="1.4" stroke-dasharray="4 3" />
+      <text class="legend-text" x="500" y="481">Worker / Req Hook</text>
+      </svg>

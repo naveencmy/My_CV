@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1160 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-erode-gdp-title arch-erode-gdp-desc" id="arch-erode-gdp-root">
+        <title id="arch-erode-gdp-title">Erode Collectorate AI &amp; 4-Stage Petition Pipeline</title>
+        <desc id="arch-erode-gdp-desc">Architecture diagram of GDP_Assistant showing Officer Portal, FastAPI /petitions router, Redis ocr_jobs queue, 4-stage ocr_worker pipeline, Geo and Court jurisdictional validator, DocumentRecord DB with taxonomy PDF, and UTF-8 [OCR_WORKER] logs.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #arch-erode-gdp-root { --paper:       #050506;
+      --paper-2:     #121110;
+      --ink:         #F7F5F0;
+      --muted:       #B5AA99;
+      --soft:        #9C8F7E;
+      --accent:      #D9822B;
+      --accent-tint: rgba(217, 130, 43, 0.14);
+      --link:        #F5C982;
+      --link-tint:   rgba(245, 201, 130, 0.10);
+      --rule:        rgba(247, 245, 240, 0.16);
+      --rule-solid:  #2B2620;
+      --font-sans:   'Geist', system-ui, -apple-system, sans-serif;
+      --font-serif:  'Instrument Serif', Georgia, serif;
+      --font-mono:   'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #arch-erode-gdp-root { font-family: var(--font-sans); color: var(--ink); }
+      #arch-erode-gdp-root .subtitle { font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.4rem;
+      max-width: 72ch; }
+      #arch-erode-gdp-root .diagram-container { width: 100%;
+      overflow-x: auto;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem; }
+      #arch-erode-gdp-root .zone { fill: rgba(247, 245, 240, 0.025); stroke: var(--rule); stroke-width: 1; stroke-dasharray: 4 3; }
+      #arch-erode-gdp-root .zone-mask { fill: var(--paper); }
+      #arch-erode-gdp-root .zone-label { font-family: var(--font-mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.14em; fill: var(--soft); }
+      #arch-erode-gdp-root .edge { fill: none; stroke: var(--muted); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+      #arch-erode-gdp-root .edge-focal { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      #arch-erode-gdp-root .edge-link { fill: none; stroke: var(--link); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+      #arch-erode-gdp-root .label-mask { fill: var(--paper); }
+      #arch-erode-gdp-root .arrow-label { font-family: var(--font-mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.08em; fill: var(--muted); }
+      #arch-erode-gdp-root .arrow-label-focal { fill: var(--accent); }
+      #arch-erode-gdp-root .arrow-label-link { fill: var(--link); }
+      #arch-erode-gdp-root .node-mask { fill: var(--paper); }
+      #arch-erode-gdp-root .node-box { fill: var(--paper-2); stroke: var(--rule); stroke-width: 1.1; }
+      #arch-erode-gdp-root .node-focal { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.4; }
+      #arch-erode-gdp-root .node-link { fill: var(--link-tint); stroke: var(--link); stroke-width: 1.2; }
+      #arch-erode-gdp-root .node-tag { fill: rgba(247, 245, 240, 0.08); }
+      #arch-erode-gdp-root .node-tag-focal { fill: rgba(217, 130, 43, 0.24); }
+      #arch-erode-gdp-root .node-tag-link { fill: rgba(245, 201, 130, 0.22); }
+      #arch-erode-gdp-root .node-tag-text { font-family: var(--font-mono); font-size: 8px; font-weight: 600; letter-spacing: 0.08em; fill: var(--muted); }
+      #arch-erode-gdp-root .node-tag-text-focal { fill: var(--link); }
+      #arch-erode-gdp-root .node-tag-text-link { fill: var(--link); }
+      #arch-erode-gdp-root .node-name { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: var(--ink); }
+      #arch-erode-gdp-root .node-sub { font-family: var(--font-mono); font-size: 9px; font-weight: 400; fill: var(--muted); }
+      #arch-erode-gdp-root .legend-rule { stroke: var(--rule); stroke-width: 1; }
+      #arch-erode-gdp-root .legend-text { font-family: var(--font-mono); font-size: 9px; fill: var(--soft); }
+      #arch-erode-gdp-root .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+      #arch-erode-gdp-root .card-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--soft); display: inline-block; }
+      #arch-erode-gdp-root .card-dot.accent { background: var(--accent); }
+      #arch-erode-gdp-root .card-dot.link { background: var(--link); }
+      @media print {
+#arch-erode-gdp-root .diagram-container { overflow-x: visible; border: none; padding: 0; }
+}</style>
+          <marker id="arch-erode-gdp-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#B5AA99" />
+          </marker>
+          <marker id="arch-erode-gdp-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#D9822B" />
+          </marker>
+          <marker id="arch-erode-gdp-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#F5C982" />
+          </marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#050506" />
+
+        <!-- Layer 1: Flat Zones -->
+      <rect class="zone" x="24" y="56" width="240" height="376" rx="8" />
+      <rect class="zone-mask" x="36" y="60" width="142" height="12" rx="2" />
+      <text class="zone-label" x="42" y="69">PETITION PORTAL &amp; API</text>
+      <rect class="zone" x="312" y="56" width="520" height="376" rx="8" />
+      <rect class="zone-mask" x="324" y="60" width="160" height="12" rx="2" />
+      <text class="zone-label" x="330" y="69">REDIS OCR QUEUE &amp; ROUTER</text>
+      <rect class="zone" x="888" y="56" width="248" height="376" rx="8" />
+      <rect class="zone-mask" x="900" y="60" width="142" height="12" rx="2" />
+      <text class="zone-label" x="906" y="69">RECORDS &amp; WORKER LOGS</text>
+
+        <!-- Layer 2: Orthogonal Connectors -->
+      <line class="edge" x1="144" y1="184" x2="144" y2="296" marker-end="url(#arch-erode-gdp-arrow)" />
+      <path class="edge" d="M244 336 L280 336 Q288 336 288 328 L288 152 Q288 144 296 144 L332 144" marker-end="url(#arch-erode-gdp-arrow)" />
+      <line class="edge-focal" x1="432" y1="184" x2="432" y2="296" marker-end="url(#arch-erode-gdp-arrow-accent)" />
+      <path class="edge" d="M532 320 L704 320 Q712 320 712 312 L712 280" marker-end="url(#arch-erode-gdp-arrow)" />
+      <path class="edge" d="M532 340 L832 340 Q840 340 840 332 L840 176 Q840 168 848 168 L908 168" marker-end="url(#arch-erode-gdp-arrow)" />
+      <line class="edge" x1="532" y1="128" x2="908" y2="128" stroke-dasharray="4 3" marker-end="url(#arch-erode-gdp-arrow)" />
+      <path class="edge" d="M812 240 L860 240 Q868 240 868 232 L868 156 Q868 148 876 148 L908 148" stroke-dasharray="4 3" marker-end="url(#arch-erode-gdp-arrow)" />
+      <path class="edge-link" d="M532 368 L564 368 Q572 368 572 360 L572 356 Q572 348 580 348 L908 348" stroke-dasharray="4 3" marker-end="url(#arch-erode-gdp-arrow-link)" />
+
+        <!-- Layer 3: Arrow Label Masks & Labels (6-10px clear of lines) -->
+      <rect class="label-mask" x="152" y="232" width="88" height="12" rx="2" />
+      <text class="arrow-label" x="196.0" y="241" text-anchor="middle">PETITION POST</text>
+      <rect class="label-mask" x="236" y="224" width="94" height="12" rx="2" />
+      <text class="arrow-label" x="283.0" y="233" text-anchor="middle">RPUSH OCR_JOBS</text>
+      <rect class="label-mask" x="440" y="232" width="82" height="12" rx="2" />
+      <text class="arrow-label arrow-label-focal" x="481.0" y="241" text-anchor="middle">BRPOP WORKER</text>
+      <rect class="label-mask" x="568" y="296" width="76" height="12" rx="2" />
+      <text class="arrow-label" x="606.0" y="305" text-anchor="middle">GEO RESOLVE</text>
+      <rect class="label-mask" x="668" y="348" width="70" height="12" rx="2" />
+      <text class="arrow-label" x="703.0" y="357" text-anchor="middle">COMMIT FSM</text>
+      <rect class="label-mask" x="672" y="108" width="82" height="12" rx="2" />
+      <text class="arrow-label" x="713.0" y="117" text-anchor="middle">STATUS PROBE</text>
+      <rect class="label-mask" x="820" y="220" width="82" height="12" rx="2" />
+      <text class="arrow-label" x="861.0" y="229" text-anchor="middle">TAXONOMY MAP</text>
+      <rect class="label-mask" x="668" y="316" width="82" height="12" rx="2" />
+      <text class="arrow-label arrow-label-link" x="709.0" y="325" text-anchor="middle">WORKER TRACE</text>
+
+        <!-- Layer 4: Nodes (Mask -> Box -> Tag -> Title -> Sublabel) -->
+      <g>
+        <rect class="node-mask" x="44" y="104" width="200" height="80" rx="6" />
+        <rect class="node-box" x="44" y="104" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="56" y="114" width="24" height="12" rx="2" />
+        <text class="node-tag-text" x="68.0" y="123" text-anchor="middle">UI</text>
+        <text class="node-name" x="56" y="142">Collectorate Portal</text>
+        <text class="node-sub" x="56" y="158">Bilingual Tamil / EN</text>
+      <text class="node-sub" x="56" y="172">grievance · translate</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="44" y="296" width="200" height="80" rx="6" />
+        <rect class="node-box" x="44" y="296" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="56" y="306" width="26" height="12" rx="2" />
+        <text class="node-tag-text" x="69.0" y="315" text-anchor="middle">API</text>
+        <text class="node-name" x="56" y="334">FastAPI + Lifespan</text>
+        <text class="node-sub" x="56" y="350">/petitions Routing API</text>
+      <text class="node-sub" x="56" y="364">VRAM Prewarm on Boot</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="332" y="104" width="200" height="80" rx="6" />
+        <rect class="node-box" x="332" y="104" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="344" y="114" width="26" height="12" rx="2" />
+        <text class="node-tag-text" x="357.0" y="123" text-anchor="middle">QUE</text>
+        <text class="node-name" x="344" y="142">Redis ocr_jobs</text>
+        <text class="node-sub" x="344" y="158">30s Keepalive Ping</text>
+      <text class="node-sub" x="344" y="172">Reconnect Backoff Loop</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="332" y="296" width="200" height="80" rx="6" />
+        <rect class="node-box node-focal" x="332" y="296" width="200" height="80" rx="6" />
+        <rect class="node-tag node-tag-focal" x="344" y="306" width="24" height="12" rx="2" />
+        <text class="node-tag-text node-tag-text-focal" x="356.0" y="315" text-anchor="middle">AI</text>
+        <text class="node-name" x="344" y="334">4-Stage ocr_worker</text>
+        <text class="node-sub" x="344" y="350">OCR -&gt; Extract -&gt; Valid</text>
+      <text class="node-sub" x="344" y="364">Stage 4 Verification</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="612" y="200" width="200" height="80" rx="6" />
+        <rect class="node-box" x="612" y="200" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="624" y="210" width="26" height="12" rx="2" />
+        <text class="node-tag-text" x="637.0" y="219" text-anchor="middle">GEO</text>
+        <text class="node-name" x="624" y="238">Geo &amp; Court Check</text>
+        <text class="node-sub" x="624" y="254">process_petition_geo</text>
+      <text class="node-sub" x="624" y="268">Civil Court Hold Alert</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="908" y="104" width="200" height="80" rx="6" />
+        <rect class="node-box" x="908" y="104" width="200" height="80" rx="6" />
+        <rect class="node-tag" x="920" y="114" width="24" height="12" rx="2" />
+        <text class="node-tag-text" x="932.0" y="123" text-anchor="middle">DB</text>
+        <text class="node-name" x="920" y="142">DocumentRecord DB</text>
+        <text class="node-sub" x="920" y="158">Taxonomy PDF Seeded</text>
+      <text class="node-sub" x="920" y="172">FSM Status Transition</text>
+      </g>
+      <g>
+        <rect class="node-mask" x="908" y="296" width="200" height="80" rx="6" />
+        <rect class="node-box node-link" x="908" y="296" width="200" height="80" rx="6" />
+        <rect class="node-tag node-tag-link" x="920" y="306" width="26" height="12" rx="2" />
+        <text class="node-tag-text node-tag-text-link" x="933.0" y="315" text-anchor="middle">OBS</text>
+        <text class="node-name" x="920" y="334">[OCR_WORKER] Logs</text>
+        <text class="node-sub" x="920" y="350">UTF-8 Safe File Logs</text>
+      <text class="node-sub" x="920" y="364">temp_cache Cleanup</text>
+      </g>
+
+        <!-- Layer 5: Horizontal Legend Strip -->
+      <line class="legend-rule" x1="24" y1="452" x2="1136" y2="452" />
+      <rect x="24" y="472" width="12" height="12" rx="2" fill="#121110" stroke="#f7f5f0" stroke-width="1" stroke-opacity="0.16" />
+      <text class="legend-text" x="42" y="481">API / Geo Validator</text>
+      <rect x="188" y="472" width="12" height="12" rx="2" fill="#d9822b" stroke="#D9822B" stroke-width="1.2" fill-opacity="0.14" />
+      <text class="legend-text" x="206" y="481">4-Stage OCR Pipeline</text>
+      <line x1="358" y1="478" x2="374" y2="478" stroke="#F5C982" stroke-width="1.6" />
+      <text class="legend-text" x="380" y="481">Worker Observability</text>
+      <line x1="532" y1="478" x2="548" y2="478" stroke="#B5AA99" stroke-width="1.4" stroke-dasharray="4 3" />
+      <text class="legend-text" x="554" y="481">State / Log Emission</text>
+      </svg>
