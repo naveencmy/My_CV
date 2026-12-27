@@ -5,8 +5,9 @@ import { cn } from '@/lib/utils';
 
 export interface LaunchBadgeProps {
   href?: string;
-  label?: string;
-  title?: string;
+  badgeSrc?: string;
+  alt?: string;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -34,24 +35,21 @@ function buildTiltMatrix3d(rxDeg: number, ryDeg: number, scale = 1.025): string 
 }
 
 /**
- * Reusable holographic 3D tilt launch verification badge modeled after AwardBadge.
- * Uses perspective(700px) + matrix3d() and mixBlendMode="overlay" masked to rx="10".
+ * Reusable holographic 3D tilt Website Launches badge wrapping the official verified SVG embed
+ * with zero-CLS explicit dimensions (255x55), lazy loading, and reduced-motion guards.
  */
 export function LaunchBadge({
   href = 'https://websitelaunches.com/site/naveencmy.dev',
-  label = 'PUBLIC LAUNCH RECORD',
-  title = 'Established online Dec 2026',
+  badgeSrc = 'https://websitelaunches.com/badge/naveencmy.dev.svg',
+  alt = 'Established online - Public launch record',
+  ariaLabel = 'Established online Dec 2026 - Public launch record for naveencmy.dev',
   className,
 }: LaunchBadgeProps) {
-  const rawId = React.useId();
-  const safeId = React.useMemo(() => rawId.replace(/[^a-zA-Z0-9_-]/g, ''), [rawId]);
-  const clipId = `launch-badge-clip-${safeId}`;
-  const holoGradId = `launch-badge-holo-${safeId}`;
-  const gleamGradId = `launch-badge-gleam-${safeId}`;
-
   const [hovered, setHovered] = React.useState(false);
   const [transform, setTransform] = React.useState(IDENTITY_TRANSFORM);
-  const [transition, setTransition] = React.useState('transform 320ms cubic-bezier(0.22, 1, 0.36, 1)');
+  const [transition, setTransition] = React.useState(
+    'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
+  );
   const [sheenOffset, setSheenOffset] = React.useState({ x: 50, y: 50 });
   const [reducedMotion, setReducedMotion] = React.useState(false);
 
@@ -129,7 +127,7 @@ export function LaunchBadge({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${title} — Public launch record for naveencmy.dev`}
+      aria-label={ariaLabel}
       onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -139,123 +137,46 @@ export function LaunchBadge({
         transformStyle: 'preserve-3d',
       }}
       className={cn(
-        'group relative inline-block select-none rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10b981]/75 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050506]',
+        'group relative inline-block select-none overflow-hidden rounded-[10px] border border-[#27272a] bg-[#0b0e14] transition-colors duration-200 hover:border-[#3f3f46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10b981]/75 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050506]',
         className
       )}
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
+      <img
+        src={badgeSrc}
+        alt={alt}
         width={255}
         height={55}
-        viewBox="0 0 255 55"
-        fill="none"
+        loading="lazy"
+        decoding="async"
         className="block h-auto w-[220px] sm:w-[255px]"
+      />
+
+      {/* Holographic overlay sheen clipped strictly inside rounded-[10px] */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px]"
+        style={{ mixBlendMode: 'overlay' }}
       >
-        <defs>
-          <clipPath id={clipId}>
-            <rect x="0.5" y="0.5" width="254" height="54" rx="10" />
-          </clipPath>
-
-          <linearGradient id={holoGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#10b981" stopOpacity="0.45" />
-            <stop offset="32%" stopColor="#f5c982" stopOpacity="0.55" />
-            <stop offset="65%" stopColor="#38bdf8" stopOpacity="0.48" />
-            <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.42" />
-          </linearGradient>
-
-          <radialGradient
-            id={gleamGradId}
-            cx={`${sheenOffset.x}%`}
-            cy={`${sheenOffset.y}%`}
-            r="65%"
-          >
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.65" />
-            <stop offset="45%" stopColor="#f5c982" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* Matte Obsidian Base Card */}
-        <rect
-          x="0.5"
-          y="0.5"
-          width="254"
-          height="54"
-          rx="10"
-          fill="#0b0e14"
-          stroke={hovered ? '#3f3f46' : '#27272a'}
-          strokeWidth="1"
+        <span
+          className={cn(
+            'launch-badge-holo-anim absolute -inset-x-10 -inset-y-4 transition-opacity duration-300',
+            hovered ? 'opacity-55' : 'opacity-15'
+          )}
+          style={{
+            background:
+              'linear-gradient(115deg, rgba(16,185,129,0.45) 0%, rgba(245,201,130,0.55) 35%, rgba(56,189,248,0.48) 68%, rgba(167,139,250,0.42) 100%)',
+          }}
         />
-
-        {/* Subtle Emerald Verified Sprout / Launch Icon */}
-        <g transform="translate(13, 12)">
-          <rect
-            x="0.5"
-            y="0.5"
-            width="30"
-            height="30"
-            rx="7"
-            fill="#10b981"
-            fillOpacity="0.1"
-            stroke="#10b981"
-            strokeOpacity="0.35"
-            strokeWidth="1"
-          />
-          <path
-            d="M15.5 23.5V15.5M15.5 15.5C15.5 11.8 18.4 9.5 22 9.5C22 13.1 19.6 15.5 15.5 15.5ZM15.5 17.5C15.5 14.3 12.9 12.2 9.5 12.2C9.5 15.4 11.8 17.5 15.5 17.5Z"
-            stroke="#10b981"
-            strokeWidth="1.65"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </g>
-
-        {/* Metadata & Title */}
-        <text
-          x="55"
-          y="22"
-          fill="#94a3b8"
-          fontSize="9"
-          fontWeight="600"
-          letterSpacing="1.25"
-          fontFamily="JetBrains Mono, ui-monospace, monospace"
-        >
-          {label}
-        </text>
-        <text
-          x="55"
-          y="39"
-          fill="#f8fafc"
-          fontSize="14"
-          fontWeight="700"
-          letterSpacing="-0.2"
-          fontFamily="Plus Jakarta Sans, system-ui, -apple-system, sans-serif"
-        >
-          {title}
-        </text>
-
-        {/* Masked Holographic Overlay Sheen */}
-        <g clipPath={`url(#${clipId})`} style={{ mixBlendMode: 'overlay' }}>
-          <rect
-            x="-40"
-            y="-18"
-            width="335"
-            height="91"
-            fill={`url(#${holoGradId})`}
-            opacity={hovered ? 0.55 : 0.14}
-            className="launch-badge-holo-anim transition-opacity duration-300"
-          />
-          <rect
-            x="0"
-            y="0"
-            width="255"
-            height="55"
-            fill={`url(#${gleamGradId})`}
-            opacity={hovered ? 0.85 : 0}
-            className="transition-opacity duration-200"
-          />
-        </g>
-      </svg>
+        <span
+          className={cn(
+            'absolute inset-0 transition-opacity duration-200',
+            hovered ? 'opacity-85' : 'opacity-0'
+          )}
+          style={{
+            background: `radial-gradient(circle 120px at ${sheenOffset.x}% ${sheenOffset.y}%, rgba(255,255,255,0.65) 0%, rgba(245,201,130,0.22) 45%, transparent 100%)`,
+          }}
+        />
+      </span>
     </a>
   );
 }
