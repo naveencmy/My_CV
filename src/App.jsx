@@ -8,6 +8,7 @@ import MetroTimelineSection from './components/sections/MetroTimelineSection';
 import PhilosophySection from './components/sections/PhilosophySection';
 import SystemsMatrixSection from './components/sections/SystemsMatrixSection';
 import StarburstThanksFooter from './components/ui/starburst-thanks-footer';
+import { LaunchBadge } from './components/ui/launch-badge';
 import { IDENTITY } from './data/portfolioData';
 import { useLenis } from './hooks/useLenis';
 import { useScrollProgress } from './hooks/useScrollProgress';
@@ -175,6 +176,13 @@ export default function App() {
             grain={0.07}
             starPoints={10}
           />
+
+          <div className="relative z-10 flex flex-col items-center justify-between gap-4 border-t border-[#2B2620]/70 px-6 py-4 sm:flex-row">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9C8F7E]">
+              &copy; 2026 {IDENTITY.name} &middot; ALL SYSTEMS OPERATIONAL
+            </p>
+            <LaunchBadge />
+          </div>
         </div>
       </footer>
 

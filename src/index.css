@@ -72,3 +72,27 @@
   border: 1px solid rgba(44, 230, 216, 0.16);
 }
 
+@keyframes launchBadgeHoloDrift {
+  0% {
+    transform: translateX(-35%) rotate(12deg);
+  }
+  50% {
+    transform: translateX(35%) rotate(-8deg);
+  }
+  100% {
+    transform: translateX(-35%) rotate(12deg);
+  }
+}
+
+.launch-badge-holo-anim {
+  transform-origin: center;
+  animation: launchBadgeHoloDrift 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-badge-holo-anim {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
