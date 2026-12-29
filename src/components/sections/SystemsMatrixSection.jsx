@@ -9,7 +9,7 @@ export default function SystemsMatrixSection({ onSelectSystem }) {
   return (
     <section
       id="systems"
-      className="relative z-20 scroll-mt-16 border-b border-[#2B2620] bg-transparent"
+      className="relative z-20 scroll-mt-16 overflow-x-clip border-b border-[#2B2620] bg-transparent"
     >
       <div className="relative w-full px-6 pt-24 md:px-12 xl:px-20">
         {/* Soft radial dark scrim ensuring static contrast behind left-side typography */}

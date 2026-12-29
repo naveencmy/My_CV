@@ -14,9 +14,12 @@ export default function SpotlightGrid({ containerRef }) {
     if (!container || !layer) return undefined;
 
     let rafId = null;
+    let sweepRafId = null;
+    let holdTimerId = null;
     let nextX = -999;
     let nextY = -999;
     let active = false;
+    let hasSwept = false;
 
     const commit = () => {
       rafId = null;
@@ -31,8 +34,19 @@ export default function SpotlightGrid({ containerRef }) {
       }
     };
 
+    const cancelSweep = () => {
+      if (sweepRafId !== null) {
+        window.cancelAnimationFrame(sweepRafId);
+        sweepRafId = null;
+      }
+      if (holdTimerId !== null) {
+        window.clearTimeout(holdTimerId);
+        holdTimerId = null;
+      }
+    };
+
     const handleMove = (e) => {
-      if (e.pointerType === 'touch') return;
+      cancelSweep();
       const rect = container.getBoundingClientRect();
       nextX = e.clientX - rect.left;
       nextY = e.clientY - rect.top;
@@ -45,12 +59,61 @@ export default function SpotlightGrid({ containerRef }) {
       schedule();
     };
 
+    container.addEventListener('pointerdown', handleMove, { passive: true });
     container.addEventListener('pointermove', handleMove, { passive: true });
     container.addEventListener('pointerleave', handleLeave, { passive: true });
 
+    let observer;
+    const reduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const isMobileOrTouch =
+      window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 1024;
+
+    if (!reduced && isMobileOrTouch && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting || hasSwept) return;
+          hasSwept = true;
+          observer.disconnect();
+          const rect = container.getBoundingClientRect();
+          const startX = rect.width * 0.12;
+          const endX = rect.width * 0.88;
+          const y = Math.min(rect.height * 0.28, 220);
+          const startTime = performance.now();
+          const duration = 1400;
+
+          const step = (now) => {
+            const p = Math.min(1, (now - startTime) / duration);
+            const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            nextX = startX + (endX - startX) * eased;
+            nextY = y;
+            active = true;
+            commit();
+            if (p < 1) {
+              sweepRafId = window.requestAnimationFrame(step);
+            } else {
+              sweepRafId = null;
+              holdTimerId = window.setTimeout(() => {
+                active = false;
+                schedule();
+                holdTimerId = null;
+              }, 350);
+            }
+          };
+
+          sweepRafId = window.requestAnimationFrame(step);
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(container);
+    }
+
     return () => {
+      container.removeEventListener('pointerdown', handleMove);
       container.removeEventListener('pointermove', handleMove);
       container.removeEventListener('pointerleave', handleLeave);
+      observer?.disconnect();
+      cancelSweep();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }

@@ -40,20 +40,20 @@ export default function PhilosophySection() {
 
         <div className="relative z-10 mx-auto max-w-[1380px] px-6 lg:px-12">
           {/* Top Editorial Split wrapped in pointer-tracked GlowCardGrid */}
-          <GlowCardGrid className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          <GlowCardGrid className="grid w-full min-w-0 grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Stance & Second-Draft Correction Column */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-80px' }}
               transition={{ duration: 0.45 }}
-              className="self-start lg:col-span-5"
+              className="w-full min-w-0 self-start lg:col-span-5"
             >
               <GlowCard
                 cornerTicks
                 borderGradient={STANCE_BORDER_GLOW}
                 surfaceSheen={STANCE_SURFACE_SHEEN}
-                surfaceClassName="bg-[#121110]/[0.9] p-6 sm:p-7"
+                surfaceClassName="relative overflow-hidden bg-[#121110]/[0.9] p-6 sm:p-7"
               >
                 <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D9822B]">
                   02 / ENGINEERING STANCE
@@ -62,8 +62,8 @@ export default function PhilosophySection() {
                   {PHILOSOPHY.heading}
                 </h2>
 
-                {/* Frameless Magnetic Revision Reveal + Touch Fallback */}
-                <div className="mt-6">
+                {/* Frameless Magnetic Revision Reveal (hover on desktop, touch drag/tap & scroll sweep on mobile) */}
+                <div className="relative mt-6 max-w-full overflow-hidden">
                   <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9C8F7E]">
                     <span
                       aria-hidden="true"
@@ -73,7 +73,6 @@ export default function PhilosophySection() {
                     <span>EDITORIAL REVISION</span>
                   </div>
 
-                  {/* Desktop interactive magnetic morphing cursor */}
                   <MagneticText
                     text="SHIP FAST, FIX IN PROD"
                     hoverText="→ BOUND THE FAILURE FIRST"
@@ -81,23 +80,8 @@ export default function PhilosophySection() {
                     active={inspectorPinned}
                     onActiveChange={setInspectorHovered}
                     onTogglePin={toggleInspector}
-                    className="hidden lg:inline-grid"
+                    className="inline-grid"
                   />
-
-                  {/* Mobile / touch fallback (< lg) */}
-                  <button
-                    type="button"
-                    onClick={toggleInspector}
-                    aria-pressed={inspectorPinned}
-                    className="flex flex-col items-start gap-1 text-left focus:outline-none lg:hidden"
-                  >
-                    <span className="font-mono text-lg font-medium uppercase tracking-[0.08em] text-zinc-500 line-through decoration-amber-500/40 decoration-[1.5px] sm:text-xl">
-                      SHIP FAST, FIX IN PROD
-                    </span>
-                    <span className="font-mono text-lg font-semibold uppercase tracking-[0.08em] text-[#F5C982] no-underline sm:text-xl">
-                      &rarr; BOUND THE FAILURE FIRST
-                    </span>
-                  </button>
                 </div>
               </GlowCard>
             </motion.div>
@@ -108,13 +92,13 @@ export default function PhilosophySection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-80px' }}
               transition={{ duration: 0.45, delay: 0.08 }}
-              className="lg:col-span-7"
+              className="w-full min-w-0 lg:col-span-7"
             >
               <GlowCard
                 cornerTicks
                 borderGradient={STANCE_BORDER_GLOW}
                 surfaceSheen={STANCE_SURFACE_SHEEN}
-                surfaceClassName="bg-[#121110]/[0.88] p-6 sm:p-8"
+                surfaceClassName="relative overflow-hidden bg-[#121110]/[0.88] p-6 sm:p-8"
               >
                 <div className="space-y-6">
                   <AnimatedHighlightText className="max-w-[62ch] font-sans text-[17px] leading-[1.68] text-[#D8D1C7]">

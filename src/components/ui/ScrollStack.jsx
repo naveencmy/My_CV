@@ -40,9 +40,11 @@ export default function ScrollStack({
     let rafId = null;
     const updateSize = () => {
       rafId = null;
+      const docW = document.documentElement?.clientWidth || window.innerWidth || 1280;
+      const docH = window.innerHeight || 800;
       setViewport({
-        w: window.innerWidth || 1280,
-        h: window.innerHeight || 800,
+        w: Math.min(window.innerWidth || docW, docW),
+        h: docH,
       });
     };
     const scheduleSize = () => {
@@ -128,9 +130,9 @@ export default function ScrollStack({
       style={{ height: `${totalSectionVh}vh` }}
       className={`relative w-full ${className}`}
     >
-      <div className="sticky top-16 flex h-[calc(100vh-4rem)] w-full flex-col items-center justify-center px-4 md:px-10">
+      <div className="sticky top-16 flex h-[calc(100vh-4rem)] w-full max-w-full flex-col items-center justify-center overflow-hidden px-4 md:px-10">
         <div
-          className="relative w-full"
+          className="relative w-full max-w-full"
           style={{
             width: `${computedWidth}px`,
             maxWidth: '100%',
@@ -181,10 +183,10 @@ export default function ScrollStack({
                   filter: blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none',
                   willChange: 'transform, opacity, filter',
                 }}
-                className="group absolute inset-0 flex flex-col overflow-hidden border border-[#2B2620] bg-[#121110] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                className="group absolute inset-0 flex w-full max-w-full flex-col overflow-hidden border border-[#2B2620] bg-[#121110] shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
               >
                 {/* True 16:9 Aspect-Locked Banner Visual */}
-                <div className={isMobileStack ? 'relative aspect-video w-full shrink-0 overflow-hidden' : 'relative h-full w-full'}>
+                <div className={isMobileStack ? 'relative aspect-video w-full shrink-0 overflow-hidden' : 'relative h-full w-full overflow-hidden'}>
                   <img
                     src={item.image}
                     alt={
@@ -232,18 +234,18 @@ export default function ScrollStack({
                 <div
                   className={
                     isMobileStack
-                      ? 'relative z-10 flex flex-1 flex-col justify-between gap-2.5 border-t border-[#2B2620] bg-[#121110] p-4'
-                      : 'absolute inset-x-0 bottom-0 z-10 flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6'
+                      ? 'relative z-10 flex min-w-0 w-full flex-1 flex-col justify-between gap-2.5 overflow-hidden border-t border-[#2B2620] bg-[#121110] p-4'
+                      : 'absolute inset-x-0 bottom-0 z-10 flex min-w-0 flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6'
                   }
                 >
-                  <div className="min-w-0 max-w-xl">
+                  <div className="w-full min-w-0 max-w-xl">
                     <div
                       className="truncate font-mono text-[10.5px] uppercase tracking-[0.15em] sm:text-[11px]"
                       style={{ color: item.accent || '#D9822B' }}
                     >
                       {item.eyebrow}
                     </div>
-                    <h3 className="mt-1 font-sans text-xl font-semibold tracking-tight text-[#F7F5F0] sm:mt-1.5 sm:text-3xl">
+                    <h3 className="mt-1 truncate font-sans text-xl font-semibold tracking-tight text-[#F7F5F0] sm:mt-1.5 sm:text-3xl">
                       {item.title}
                     </h3>
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#D8D1C7] sm:mt-2 sm:text-[15px]">
@@ -251,7 +253,7 @@ export default function ScrollStack({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 flex-wrap items-center gap-3 md:flex-nowrap">
+                  <div className="flex w-full min-w-0 flex-wrap items-center gap-2.5 md:w-auto md:shrink-0 md:flex-nowrap md:gap-3">
                     {isCurrent && (
                       <ProjectActionButtons item={item} onOpenDetail={onOpenDetail} />
                     )}
